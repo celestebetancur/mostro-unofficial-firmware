@@ -1,0 +1,11 @@
+[Unit]
+Description=Remote login, only with the owner's key on the card
+After=mostro.service
+RequiresMountsFor=/boot/firmware
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/mostro-access
+
+[Install]
+WantedBy=multi-user.target

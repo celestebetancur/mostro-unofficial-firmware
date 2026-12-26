@@ -1,0 +1,17 @@
+[Unit]
+Description=MOSTRO live overlay web page on port 8080
+After=network.target mostro.service
+
+[Service]
+User=debian
+WorkingDirectory=/home/debian/mostro/web
+ExecStart=/usr/bin/python3 -I /home/debian/mostro/web/server.py
+Restart=always
+RestartSec=3
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+MemoryMax=80M
+
+[Install]
+WantedBy=multi-user.target

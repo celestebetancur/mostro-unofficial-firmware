@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs as root just before the synth: load the sound driver early and open device access.
+# With safe unplugging installed, the MOSTRO folder lives on its own small partition. If that cannot be
+# opened, the copy on the system partition is used, so the synth still plays.
+DATA=${DATA:-/dev/mmcblk0p2}; DIR=${DIR:-/home/debian/mostro}
+if ! mountpoint -q "$DIR" && [ "$(blkid -p -o value -s LABEL "$DATA" 2>/dev/null)" = MOSTRODATA ]; then
+    O=noatime,nosuid,nodev,errors=remount-ro
+    mount -t ext4 -o $O "$DATA" "$DIR" || { e2fsck -p "$DATA"; mount -t ext4 -o $O "$DATA" "$DIR"; } || echo "Using the built-in copy, presets will not be kept"
+fi
+for m in snd-soc-davinci-mcasp snd-soc-tlv320aic3x snd-soc-simple-card; do modprobe "$m" || true; done
+n=0; while [ ! -e /proc/asound/Audio ] && [ $n -lt 150 ]; do sleep 0.2; n=$((n+1)); done
+[ -e /proc/asound/Audio ] || { echo "Mostro Audio card not found"; exit 1; }
+chgrp audio /dev/snd/*C* 2>/dev/null; chmod 660 /dev/snd/*C* 2>/dev/null
+for d in /dev/gpiochip* /dev/i2c-1; do chgrp gpio "$d"; chmod 660 "$d"; done
+chgrp dialout /dev/ttyS4; chmod 660 /dev/ttyS4
+exit 0

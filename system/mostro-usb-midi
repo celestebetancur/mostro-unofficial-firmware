@@ -1,0 +1,16 @@
+#!/bin/sh
+# Add a MIDI port to the BeagleBoard USB gadget, keeping its network and serial functions.
+# It also names the USB device, which is the name music software shows for the port.
+G=${G:-/sys/kernel/config/usb_gadget/g_multi}
+n=0; while [ -z "$(cat $G/UDC 2>/dev/null)" ] && [ $n -lt 60 ]; do sleep 0.5; n=$((n+1)); done
+UDC=$(cat $G/UDC 2>/dev/null); [ -n "$UDC" ] || { echo "USB gadget is not running"; exit 1; }
+[ -e $G/configs/c.1/midi.usb0 ] && { echo "Already present"; exit 0; }
+modprobe usb_f_midi 2>/dev/null
+mkdir -p $G/functions/midi.usb0 || exit 1
+echo MIDI > $G/functions/midi.usb0/id
+echo > $G/UDC
+echo MOSTRO > $G/strings/0x409/product || echo "The name was not changed"
+ln -s $G/functions/midi.usb0 $G/configs/c.1/midi.usb0
+if echo "$UDC" > $G/UDC; then echo "USB MIDI added"; exit 0; fi
+echo "MIDI was refused, restoring the original USB setup"
+rm -f $G/configs/c.1/midi.usb0; echo "$UDC" > $G/UDC; exit 1

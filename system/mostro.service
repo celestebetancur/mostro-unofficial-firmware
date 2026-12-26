@@ -1,0 +1,23 @@
+[Unit]
+Description=MOSTRO synthesizer
+DefaultDependencies=no
+After=systemd-remount-fs.service
+Conflicts=shutdown.target
+Before=shutdown.target
+StartLimitIntervalSec=0
+
+[Service]
+User=debian
+SupplementaryGroups=audio gpio i2c dialout
+WorkingDirectory=/home/debian/mostro
+ExecStartPre=+/usr/local/sbin/mostro-prepare
+ExecStart=/home/debian/mostro/mostro
+Restart=always
+RestartSec=2
+Nice=-5
+LimitRTPRIO=80
+TimeoutStartSec=60
+TimeoutStopSec=5
+
+[Install]
+WantedBy=sysinit.target

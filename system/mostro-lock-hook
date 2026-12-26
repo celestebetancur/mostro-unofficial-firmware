@@ -1,0 +1,13 @@
+#!/bin/sh
+# initramfs hook: Debian's overlayroot script needs grep and a full mount, but this image has no busybox and only
+# carries klibc's tiny tools, so the script gave up silently. Both go in their own folder, used by that script alone.
+[ "${1:-}" = prereqs ] && { echo overlayroot; exit 0; }
+set -e
+. /usr/share/initramfs-tools/hook-functions
+F="$DESTDIR/scripts/init-bottom/overlayroot"
+[ -f "$F" ] || { echo "mostro-lock: overlayroot script missing" >&2; exit 1; }
+mkdir -p "$DESTDIR/mostro-tools"
+copy_exec /usr/bin/grep /mostro-tools/grep
+copy_exec /usr/bin/mount /mostro-tools/mount
+sed -i 's#^PATH=/usr/sbin#PATH=/mostro-tools:/usr/sbin#' "$F"
+grep -q '^PATH=/mostro-tools:' "$F" || { echo "mostro-lock: could not edit the overlayroot script" >&2; exit 1; }

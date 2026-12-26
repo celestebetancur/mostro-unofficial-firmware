@@ -1,0 +1,8 @@
+#!/bin/sh
+# Remote login is off unless the owner puts a public SSH key in SSH-KEY.TXT on the card's BOOT partition.
+# There is no password. The MOSTRO's own identity is made here the first time, so no two share one.
+KEY=${KEY:-/boot/firmware/SSH-KEY.TXT}; HOME_=${HOME_:-/home/debian}; ETC=${ETC:-/etc/ssh}; KEEP=${KEEP:-$HOME_/mostro/ssh-identity}
+keys=$(tr -d '\r' < "$KEY" 2>/dev/null | grep -E '^(ssh-(ed25519|rsa)|ecdsa-sha2-[a-z0-9]+) [A-Za-z0-9+/=]+( |$)') || { echo "No key in SSH-KEY.TXT: remote login stays off"; exit 0; }
+umask 077; mkdir -p "$HOME_/.ssh" "$KEEP" && printf '%s\n' "$keys" > "$HOME_/.ssh/authorized_keys" && chown -R debian:debian "$HOME_/.ssh" || exit 1
+[ -s "$KEEP/ssh_host_ed25519_key" ] && [ -s "$KEEP/ssh_host_ed25519_key.pub" ] || { rm -f "$KEEP/ssh_host_ed25519_key" "$KEEP/ssh_host_ed25519_key.pub"; ssh-keygen -q -t ed25519 -N '' -C mostro -f "$KEEP/ssh_host_ed25519_key" && sync; } || exit 1
+cp "$KEEP/ssh_host_ed25519_key" "$KEEP/ssh_host_ed25519_key.pub" "$ETC/" && ${START:-systemctl --no-block start ssh.service}

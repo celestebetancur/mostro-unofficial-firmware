@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OSS MOSTRO</title><link rel="icon" href="data:,">
+<style>
+:root{--panel:#E5A50A;--ink:#17130D;--cap:#1B1A1C;--lit:#F4FF6B;--face:#F3EFE6;--wood:#6E4B34;--grain:#573A27;--page:#EDE6DA}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#000;color:var(--page);font-family:"Avenir Next",Avenir,"Century Gothic","URW Gothic",Futura,Montserrat,"Nunito Sans","Segoe UI",system-ui,sans-serif}
+/* The MOSTRO takes three quarters of the screen, centred, flat on black. */
+.stage{position:relative;height:100dvh;width:100vw;display:grid;place-items:center}
+svg{width:75%;height:75%;min-height:0;display:block;user-select:none}
+.wood{fill:var(--wood)}.grain{fill:none;stroke:var(--grain);stroke-width:.35;stroke-linecap:round}.panel{fill:var(--panel);transition:fill .45s}
+svg text{fill:var(--ink);text-anchor:middle;font-weight:500}
+svg .h{letter-spacing:.16px;font-weight:600}
+svg .soft{opacity:.78}
+.cap{fill:var(--cap)}.face{fill:var(--face)!important}
+.tick{fill:var(--ink);opacity:.22}.tick.on{opacity:1}.tick.cv{opacity:1;r:.95px}
+.led{fill:var(--ink);fill-opacity:.2;stroke:var(--ink);stroke-width:.35}
+.led.on{fill:var(--lit);fill-opacity:1}
+.btn{transition:r .08s}.btn.down{r:3.9px;stroke:var(--face);stroke-width:.6}
+.key rect{fill:var(--cap);transition:transform .06s}
+.key.now rect{stroke:var(--ink);stroke-width:.8}
+.key.down rect{fill:var(--face)}.key.down text{fill:var(--cap)!important}
+.row rect{fill:var(--ink);opacity:0}.row.on rect{opacity:1}.row.on text{fill:var(--panel);opacity:1}
+.seg{fill:#4b4a4d}.seg.on{fill:var(--lit)}
+footer{position:absolute;left:16px;right:16px;bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:13px;min-height:32px}
+footer b{font-weight:650}
+#say{margin-left:auto}
+button{font:inherit;font-weight:600;color:inherit;background:none;border:1.5px solid currentColor;border-radius:99px;padding:4px 12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--page);outline-offset:2px}
+/* The five jacks on the back, in the black above the panel. */
+#cv{position:absolute;top:max(3.5%,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:75%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 18px;font-size:clamp(12px,1.15vw,18px);line-height:1.25}
+#cv[hidden],body.off #cv{display:none}#cv.none{display:block;text-align:center;color:#C9C3B7}
+#cv div{display:grid;grid-template-columns:1fr auto;gap:3px 6px}#cv b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cv span{font-variant-numeric:tabular-nums;white-space:nowrap}#cv i{grid-column:1/-1;height:5px;border-radius:3px;background:#2A292B;overflow:hidden}
+#cv u{display:block;height:100%;width:100%;background:var(--page);transform-origin:0 0;transform:scaleX(0)}#cv .mid{position:relative}#cv .mid::after{content:"";position:absolute;left:calc(50% - 1px);top:0;width:2px;height:100%;background:#8A857B}#cv .hit u{background:var(--lit)}#cv .hit span{color:var(--lit)}#cv .idle{color:#A9A49A}
+body.off #p>*:not(.brand):not(.case){opacity:.3}
+.brand{opacity:.5}.brand .line{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.brand .solid{fill:var(--ink)}
+#lost{position:fixed;inset:0;display:none;place-content:center;text-align:center;font-size:20px;font-weight:600;color:var(--ink);pointer-events:none}
+body.off #lost{display:grid}
+/* Preset menu: number, name and type. Flat on black like the rest. */
+#menu{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#000;color:var(--page)}
+#menu[open]{display:grid;grid-template-rows:auto auto 1fr}
+#menu header{display:flex;gap:12px;align-items:center;padding:14px 16px 10px}
+#find{flex:1;min-width:0;max-width:420px;font:inherit;font-size:16px;color:var(--page);background:#1B1A1C;border:1.5px solid #4b4a4d;border-radius:99px;padding:7px 16px}
+#find:focus-visible{outline:3px solid var(--page);outline-offset:1px}#find::placeholder{color:#A9A49A}
+#shut{margin-left:auto}#fail{color:#FF8A80;font-size:14px}
+#kinds{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none}
+#kinds button{flex:none;border:0;padding:6px 13px;font-size:13px;background:#2A292B;color:var(--page)}
+#kinds button[aria-pressed=true]{background:var(--c,var(--page));color:var(--i,#17130D)}
+#list{overflow:hidden auto;overscroll-behavior:contain;padding:0 16px 24px}
+#list h2{font-size:15px;font-weight:600;margin:18px 0 8px;color:#C9C3B7}#list h2:first-child{margin-top:4px}
+#list .set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,345px),1fr));gap:4px 12px}
+#list button{display:grid;grid-template-columns:2.1em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:44px;text-align:left;border:0;border-radius:6px;padding:6px 8px 6px 10px;font-weight:500;font-size:16px}
+#list button:hover{background:#1B1A1C}#list button:focus-visible{outline-offset:-3px}
+#list button[aria-current=true]{background:var(--face);color:var(--cap)}
+#list .no{font-variant-numeric:tabular-nums;opacity:.7}#list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .ty{background:var(--c);color:var(--i,#17130D);font-size:11.5px;font-weight:650;border-radius:4px;padding:3px 7px;white-space:nowrap}
+#list p{color:#C9C3B7}
+.pick{cursor:pointer}
+@media (max-width:760px) and (orientation:portrait){
+ .stage{width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+@media (max-height:480px),(max-width:760px){#cv{font-size:11px;gap:0 12px}#cv i{height:3px}footer span.tip{display:none}footer{font-size:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body class="off">
+<main class="stage"><section id="cv" hidden></section><svg id="p" viewBox="-5.5 0 246 131.5" role="img" aria-label="MOSTRO"></svg>
+<footer><span class="tip" id="t1"></span><span class="tip" id="t2"></span><span class="tip" id="t3"></span><span id="say" aria-live="polite"></span>
+<button id="open" type="button"></button><button id="lang" type="button"></button><button id="full" type="button"></button></footer></main>
+<div id="lost"></div>
+<dialog id="menu"><header><input id="find" type="search" autocomplete="off" spellcheck="false"><span id="fail" role="status"></span><button id="shut" type="button"></button></header>
+<div id="kinds" role="group"></div><div id="list"></div></dialog>
+<script>
+"use strict";
+// Keyboard order. FM keeps the MOSTRO's own mustard. [panel, ink]
+const COLOR=[["#FF6FAE"],["#B4E61D"],["#A98BFF"],["#2F3566","#F1EEFF"],["#FF7F3F"],["#D9B892"],["#6FA4FF"],["#A6DDF7"],["#2FC7B0"],["#B4BAC4"],["#EF5350"],["#E5A50A"],["#EFE6D2"],["#1F5E4B","#EAFBF3"],["#7A1734","#FFE9EE"]];   // the last three: granular, wavetable, two engines
+const NOTES={es:["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"],en:["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]};
+const SCALES=[0xfff,0xab5,0x5ad,0x6ad,0x5ab,0xad5,0x6b5,0x56b,0x9ad,0x295,0x4a9,0x4e9];
+const BEATS=["?","1/4","1/2","3/4","1","1½","2","1/3","2/3"];
+const TXT={
+ es:{cv:["Gate","Pitch","Índice","Relación","Feedback"],free:"libre",power:"CV: conecta la fuente del MOSTRO",on:"sí",off:"no",chord:["no","menor","mayor","quinta","octava","2 octavas","menor 7","5ª grave","escala","escala 7"],arp:["no","sube","baja","sube y baja","azar","ancho","bajo"],random:"azar",beat:" t.",
+  t1:["TEMPO"," + tecla: función"],t2:["escala + tónica"," + tecla: motor"],t3:["escala"," + tecla: escala"],drum:["teclas",": sonidos"],full:"Pantalla completa",lost:"Esperando al MOSTRO…",saved:"sonido guardado",empty:"ranura vacía",yours:"tuyo",bank:"± banco",ring:"Punto: perilla. Anillo: sonido. Puntos grandes: CV.",find:"Buscar nombre o tipo",shut:"Cerrar",all:"Todos",mine:"Tuyos",none:"No hay sonidos con ese nombre o tipo.",fail:"El MOSTRO no respondió. Prueba otra vez.",banks:["Sin puntos","Punto derecho","Los dos puntos: tuyos","Punto izquierdo: dobles"]},
+ en:{cv:["Gate","Pitch","Index","Ratio","Feedback"],free:"empty",power:"CV: connect the MOSTRO's power supply",on:"on",off:"off",chord:["off","minor","major","fifth","octave","2 octaves","minor 7","low fifth","in scale","scale 7th"],arp:["off","up","down","up/down","random","wide","bass"],random:"random",beat:" bt",
+  t1:["TEMPO"," + key: function"],t2:["scale + root"," + key: engine"],t3:["scale"," + key: scale"],drum:["keys",": sounds"],full:"Full screen",lost:"Waiting for the MOSTRO…",saved:"saved sound",empty:"empty slot",yours:"yours",bank:"± bank",ring:"Dot: knob. Ring: sound. Big dots: CV.",find:"Search name or type",shut:"Close",all:"All",mine:"Yours",none:"No sounds with that name or type.",fail:"The MOSTRO did not answer. Try again.",banks:["No dots","Right dot","Both dots: yours","Left dot: doubles"]}};
+const KN=["vol","idx","rel","fb","eam","att","dec","lam","lfr","eco","gli"],BN=["plus","minus","sub","eru","amp","sus","rec","lru","tap","esc","ton","om","op"];
+const $=id=>document.getElementById(id),svg=$("p");let D,s=null,lang,n={},built="";
+try{lang=localStorage.lang}catch{} if(lang!=="es"&&lang!=="en")lang=(navigator.language||"es").startsWith("en")?"en":"es";
+function el(tag,at,parent=svg,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in at)e.setAttribute(k,at[k]);if(text!=null)e.textContent=text;parent.append(e);return e}
+function text(x,y,t,size,o={}){const e=el("text",{x,y,"font-size":size,class:o.c||""},o.in||svg,t);if(o.a)e.style.textAnchor=o.a;if(o.w)fit(e,size,o.w);return e}
+function fit(e,size,w){e.setAttribute("font-size",size);const l=e.getComputedTextLength();if(l>w)e.setAttribute("font-size",size*w/l)}
+function set(e,t,size,w){if(e.textContent!==t){e.textContent=t;fit(e,size,w)}}
+const polar=(x,y,r,v)=>{const a=(v*270-225)*Math.PI/180;return[x+r*Math.cos(a),y+r*Math.sin(a)]};
+// OSS and MOSTRO marks, traced from the engraving on the panel. Drawn in every view, even while waiting.
+function wood(){                                     // flat walnut on the left, right and bottom, as on the real one
+  const g=el("g",{class:"case"});el("path",{class:"wood",d:"M-5.5 0H0V126H235V0H240.5V131.5H-5.5Z"},g);
+  el("path",{class:"grain",d:"M-3.9 3V52M-3.9 60V121M-2.2 0V31M-2.2 40V98M-1 66V124M236.4 5V74M236.4 83V119M238 0V44M238 55V126M239.4 24V90M4 127.6H88M98 127.6H190M201 127.6H233M-2 129H52M63 129H151M160 129H237M20 130.4H120M131 130.4H214"},g);
+  el("rect",{class:"panel",x:0,y:0,width:235,height:126},g)}
+function brand(){text(3,4.4,"Hecho en Colombia por Outer Space Sounds",2.5,{a:"start"});const g=el("g",{class:"brand",transform:"translate(108 6.6) rotate(1.07) scale(.0365) translate(-1010 -158)"});
+  el("path",{class:"solid","fill-rule":"evenodd",transform:"scale(.3333)",d:"M92 405 155 345 310 330 365 380 362 740 310 790 150 805 90 760ZM175 440 280 430 278 705 170 720Z M675 375 598 375 590 350 490 370 488 465 620 430 672 470 670 650 610 700 460 735 405 690 403 625 485 605 495 640 590 620 592 530 455 550 408 510 410 345 465 290 620 250 675 295Z M990 300 915 305 905 270 800 290 798 385 930 360 985 405 985 580 930 630 775 645 717 600 715 535 795 515 808 555 910 545 908 450 770 460 720 420 722 245 780 195 935 180 990 225Z M545 765 935 680 970 750 670 795 710 840 575 845 440 850 160 888 565 815Z"},g);
+  el("path",{class:"line",d:"M515 55 492 278M568 55 612 185 656 55M547 278 556 140 590 243M636 243 670 140 680 275M715 50 735 275 M1233 64C1190 30 1087 25 1087 102C1087 165 1190 160 1190 200C1188 230 1140 222 1113 198M1213 108C1180 82 1137 82 1137 105C1140 138 1243 135 1243 203C1240 285 1130 285 1083 235 M1285 42 1478 38M1285 88 1360 87 1362 262M1478 83 1413 84 1417 262 M1545 260 1535 38 1635 36C1720 36 1720 145 1672 160L1725 257M1590 82 1628 82C1656 82 1656 137 1628 137L1592 137ZM1597 257 1595 182 1622 180 1664 258"},g);
+  for(const[x,y,q]of[[907,158,117],[907,158,61],[1872,140,117],[1872,140,60]])el("circle",{class:"line",cx:x,cy:y,r:q},g)}
+const page=()=>s.layer>=0?14:s.engine===0?11:s.engine<12?s.engine-1:s.engine;
+const motor=(L,e)=>e===0?"FM":e<12?L.names[e-1]:L.extra[e-12];
+
+function sheet(i){                                   // two engines over an acid line keep Acid's own controls
+  const L=D[lang],e=L.engines[i],a=L.engines[1];if(i!==14||s.engine!==2)return e;
+  return{...e,polo:"",k:{...e.k,att:a.k.att,gli:a.k.gli},fn:e.fn.map((n,k)=>k===1||k===9?a.fn[k]:n)}}
+function build(i){                                   // everything that depends on engine and language
+  const L=D[lang],e=sheet(i),c=L.common,P=D.pos;svg.replaceChildren();wood();n={ring:[],dot:[],btn:[],key:[],face:[],sub:[],row:[],fn:[],env:[],lfo:[],led:{},seg:[]};
+  brand();text(108,24.2,e.title,11.5,{c:"h",w:90});n.name=text(108,30.6,"",4,{w:66,c:"pick"});n.name.onclick=openMenu;
+  n.osc=text(56.8,31.2,e.osc,3.3,{c:"h"});text(173.8,31.2,c.env,3.3,{c:"h"});text(69.5,62.6,c.lfo,3.3,{c:"h"});text(159.5,62.6,c.fx,3.3,{c:"h"});text(198.6,62,c.keys,3.3,{c:"h"});text(29.3,64,c.loop,3.3,{c:"h"});
+  KN.forEach((k,j)=>{const[x,y]=P.knob[k],[a,b]=e.k[k],used=a!=="";n.ring[j]=[];
+    if(used)for(let q=0;q<=30;q++){const[u,v]=polar(x,y,9.9,q/30);n.ring[j].push(el("circle",{cx:u,cy:v,r:.42,class:"tick"}))}
+    el("circle",{cx:x,cy:y,r:8,class:"cap",opacity:used?1:.45});n.dot[j]=el("circle",{r:.95,class:"face"});
+    const w=k==="fb"||k==="eam"||k==="att"?17:24;text(x,y+11.5,a,3,{w,c:a===a.toUpperCase()?"h":""});if(b)text(x,y+14.4,b,2.1,{w,c:"soft"})});
+  BN.forEach((k,j)=>{const[x,y]=P.btn[k];n.btn[j]=el("circle",{cx:x,cy:y,r:4.4,class:"cap btn"})});
+  for(const k in P.led){const[x,y]=P.led[k];n.led[k]=el("circle",{cx:x,cy:y,r:1.3,class:"led"})}
+  P.env[1].forEach((y,j)=>{n.env[j]=el("circle",{cx:P.env[0],cy:y,r:1.3,class:"led"});text(129.2,y+.8,e.env[j],2.5,{a:"end"})});
+  P.lfo[1].forEach((y,j)=>{n.lfo[j]=el("circle",{cx:P.lfo[0],cy:y,r:1.3,class:"led"});text(100.4,y+.8,e.lfo[j],2.5,{a:"start"})});
+  text(98,43.4,e.subl,2.7);text(159.8,43.6,e.amp,2.7);text(188.2,43.6,e.sus,2.7,{w:7.2});text(29.2,85.6,e.rec[0],2.7);
+  text(126,55,c.route,2.7,{a:"end"});text(102.4,87.1,c.route,2.7,{a:"start"});
+  text(178.4,13.2,"+",3.6,{a:"end"});text(178.4,23.6,"−",3.6,{a:"end"});n.save=text(178.4,17.6,c.save,2.7,{a:"end"});text(178.4,20.3,c.hold,2,{a:"end",c:"soft"});
+  text(159.4,79.6,c.tap,2.8,{c:"h",w:9.5});text(191.6,66.2,c.scale,2.5,{w:12});text(205.6,66.2,c.root,2.5,{w:12});n.oct=text(198.6,91.2,c.oct,2.6);
+  if(e.polo)text(164.4,86.4,e.polo,2.2,{a:"start",c:"soft",w:5});
+  el("rect",{x:190.4,y:10,width:20,height:14.4,rx:.6,class:"cap pick"}).onclick=openMenu;                 // two-digit display
+  for(let d=0;d<2;d++){const g=el("g",{transform:`translate(${193.2+d*8.4} 12.2) skewX(-5)`});n.seg[d]=[[.7,0,4.4,1.1],[4.7,.7,1.1,4],[4.7,5.3,1.1,4],[.7,8.9,4.4,1.1],[0,5.3,1.1,4],[0,.7,1.1,4],[.7,4.45,4.4,1.1]].map(([x,y,w,h])=>el("rect",{x,y,width:w,height:h,rx:.4,class:"seg"},g))}
+  n.dots=[199.4,208.6].map(x=>el("circle",{cx:x,cy:22.6,r:.65,class:"seg"}));
+  for(let r=0;r<3;r++){const g=n.row[r]=el("g",{class:"row"});el("rect",{x:2.6,y:112.1+r*3.95,width:229.8,height:3.7,rx:1},g)}
+  const low=e.low;
+  for(let k=0;k<12;k++){const x=P.key0+P.keyp*k,g=n.key[k]=el("g",{class:"key"});el("rect",{x:x-8.6,y:93.6,width:17.2,height:17.2,rx:1.4},g);
+    n.face[k]=text(x,103.4,"",4.4,{in:g,c:"face"});n.sub[k]=text(x,108.2,"",2.6,{in:g,c:"face"});
+    n.fn[k]=text(x,114.9,"",2.5,{in:n.row[0],c:"h"});text(x,118.8,L.names[k],2.5,{in:n.row[1],w:17,c:"h"});text(x,122.7,low[k],2.4,{in:n.row[2],w:17,c:"soft"})}
+  const T=TXT[lang];document.documentElement.lang=lang;
+  [["t1",T.t1],["t2",T.t2],["t3",i===10?T.drum:T.t3]].forEach(([id,[a,b]])=>{$(id).innerHTML="";const x=document.createElement("b");x.textContent=a;$(id).append(x,b)});
+  $("lang").textContent=lang==="es"?"English":"Español";$("full").textContent=T.full;$("lost").textContent=T.lost;$("find").placeholder=T.find;$("find").setAttribute("aria-label",T.find);$("shut").textContent=T.shut;$("open").textContent="Presets";if(menu.open)fill();
+  document.body.style.setProperty("--panel",COLOR[i][0]);document.body.style.setProperty("--ink",COLOR[i][1]||"#17130D");
+}
+function fnValue(k){                                 // [text, is it doing something]
+  const v=s.fn[Math.min(k,10)],T=TXT[lang],acid=s.engine===2;
+  switch(k){case 0:return[T.chord[v],v>0];case 1:return[v>=100?(v===108?T.random:(acid?"":"303 ")+(v-99)):T.arp[v],v>0];case 2:return[v?T.on:T.off,v>0];
+   case 3:return[v?String(v):T.off,v>0];case 6:return[v?BEATS[v]+T.beat:"—",v>0];case 7:return[String(v),s.layer>=0||!acid||s.fn[1]===108];
+   case 9:return acid?[String(v),true]:[v?v+"/4":T.off,v>0];case 10:case 11:return[String(v),true];default:return[v?v+"/4":T.off,v>0]}}
+const SEG={"0":63,"1":6,"2":91,"3":79,"4":102,"5":109,"6":125,"7":7,"8":127,"9":111,"-":64};
+const withCv=(k,c)=>c>=0?Math.min(1,k+(1-k)*2*c):k*(1+1.5*Math.max(-.5,c));       // the same as with_cv() in the synth
+function drawCv(){                                   // volts at the rear jacks, and the note gate and pitch are playing
+  const T=TXT[lang],box=$("cv"),c=s.cv;box.hidden=c===undefined;if(box.hidden)return;
+  box.classList.toggle("none",!c);if(!c){if(box.textContent!==T.power)box.replaceChildren(T.power);return}
+  if(box.children.length!==5)box.replaceChildren(...T.cv.map(()=>{const d=tag("div","","");d.append(tag("b","",""),tag("span","",""),tag("i","",""));d.lastChild.append(tag("u","",""));return d}));
+  c.v.forEach((v,j)=>{const d=box.children[j],note=j===1&&c.note>=0?NOTES[lang][c.note%12]+(Math.floor(c.note/12)-1)+" · ":"",t=v===null?note+T.free:note+v.toFixed(1)+" V";
+    if(d.children[0].textContent!==T.cv[j])d.children[0].textContent=T.cv[j];if(d.children[1].textContent!==t)d.children[1].textContent=t;
+    d.className=v===null?"idle":j<2&&c.note>=0?"hit":"";const x=Math.min(1,(v||0)/5),mid=j>1&&v!==null;d.lastChild.className=j>1?"mid":"";          // the knob jacks grow from the middle, 2.5 V
+    d.lastChild.firstChild.style.transform=mid?`translateX(${Math.min(x,.5)*100}%) scaleX(${Math.abs(x-.5)})`:`scaleX(${x})`})}
+function draw(){
+  if(!D||!s)return;const i=page(),L=D[lang],e=sheet(i),T=TXT[lang],id=i+lang+(s.engine===2);if(id!==built){build(i);built=id}
+  const b=j=>s.held>>j&1,f=s.flags,on=(x,v)=>x.classList.toggle("on",!!v);
+  const label=s.user===2?T.empty:(s.name==="saved sound"?T.saved:s.name)+(s.user?" · "+T.yours:"");set(n.name,label,4,66);if(i===14)set(n.osc,motor(L,s.engine)+" + "+motor(L,s.layer),3.3,58);
+  KN.forEach((k,j)=>{const[x,y]=D.pos.knob[k],[u,v]=polar(x,y,5.6,s.knob[j]);n.dot[j].setAttribute("cx",u);n.dot[j].setAttribute("cy",v);
+    const cv=s.cv&&j>0&&j<4&&s.cv.v[j+1]!==null?Math.min(.5,s.cv.v[j+1]/5-.5):0,a=Math.round((k==="eco"&&b(8)&&s.rep!==undefined?s.rep:s.value[j])*30),at=cv?Math.round(withCv(s.value[j],cv)*30):a;n.ring[j].forEach((t,q)=>{on(t,k==="lam"?(a>=15?q>=15&&q<=a:q<=15&&q>=a):q<=a);t.classList.toggle("cv",at!==a&&q>=Math.min(a,at)&&q<=Math.max(a,at))})});
+  BN.forEach((k,j)=>n.btn[j].classList.toggle("down",!!b(j)));
+  [1,2,4].forEach((m,j)=>on(n.env[j],f&m));[128,64,32,16].forEach((m,j)=>on(n.lfo[j],f&m));
+  on(n.led.sub,s.sub);on(n.led.amp,f&8);on(n.led.sus,f&256);on(n.led.rec,s.loop);
+  [...s.display].forEach((ch,d)=>n.seg[d].forEach((g,q)=>on(g,(SEG[ch]||0)>>q&1)));
+  on(n.dots[0],s.dots>1);on(n.dots[1],s.dots===1||s.dots===2);
+  const tap=b(8),esc=b(9),ton=b(10),layer=tap?"fn":esc&&ton?"eng":esc?"scale":ton?"root":"note";
+  on(n.row[0],tap);on(n.row[1],!tap&&esc&&ton);on(n.row[2],layer==="scale"&&i!==10);
+  set(n.save,tap?"± 10":layer==="eng"?T.bank:L.common.save,2.7,18);set(n.oct,layer==="eng"?"− "+L.extra[0].toLowerCase()+" · "+L.extra[1].toLowerCase()+" +":L.common.oct,2.6,34);
+  const steps=[];for(let q=0;steps.length<12;q++)if(SCALES[s.scale]>>(q%12)&1)steps.push((s.root+q)%12);
+  for(let k=0;k<12;k++){const[v,live]=fnValue(k),name=e.fn[k];set(n.fn[k],name?(live&&k<10?(k===6?"DELAY":name)+" · "+(k===6?BEATS[s.fn[6]]:v):name):"",2.5,17.4);
+    let a,c="";if(layer==="fn"){a=name?v:"";c=name}else if(layer==="eng")a=L.names[k];else if(layer==="scale")a=L.common.scales[k];else if(layer==="root")a=NOTES[lang][k];else a=i===10?e.low[k]:NOTES[lang][steps[k]];
+    set(n.face[k],a,4.4,15);set(n.sub[k],c,2.4,15);n.key[k].classList.toggle("down",!!b(13+k));
+    n.key[k].firstChild.style.fill=layer==="eng"&&!b(13+k)?COLOR[k][0]:"";n.face[k].style.setProperty("fill",layer==="eng"?COLOR[k][1]||"#17130D":"","important");n.key[k].classList.toggle("now",layer==="eng"&&k===i)}
+  drawCv();mark();
+  const say=e.title+", "+s.slot+" "+label;if(svg.getAttribute("aria-label")!==say){svg.setAttribute("aria-label",say);$("say").textContent=T.ring}
+}
+// ---- preset menu ----
+const menu=$("menu");let sounds=[],kind="all",want=-1,busy=false,wantAt=0;
+const colorOf=r=>r[2]>=0?14:r[1]===0?11:r[1]<12?r[1]-1:r[1],typeOf=r=>r[2]>=0?motor(D[lang],r[1])+" + "+motor(D[lang],r[2]):motor(D[lang],r[1]);
+const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),nameOf=r=>r[3]==="saved sound"?TXT[lang].saved:r[3];
+const tag=(name,cls,t)=>{const e=document.createElement(name);if(cls)e.className=cls;e.textContent=t;return e};
+const paint=(e,i)=>{e.style.setProperty("--c",COLOR[i][0]);if(COLOR[i][1])e.style.setProperty("--i",COLOR[i][1])};
+async function getSounds(){try{const r=await fetch("presets.json");if(r.ok)sounds=(await r.json()).sort((a,b)=>a[0]-b[0])}catch{}}
+function shown(){const q=plain($("find").value).split(/\s+/).filter(Boolean);
+  return sounds.filter(r=>(kind==="all"||(kind==="mine"?r[0]>=200&&r[0]<300:colorOf(r)===kind))&&q.every(w=>plain(nameOf(r)+" "+typeOf(r)).includes(w)))}
+function fill(){const T=TXT[lang],L=D[lang],box=$("kinds"),list=$("list"),at=box.scrollLeft;box.replaceChildren();list.replaceChildren();
+  [["all",T.all],["mine",T.mine],...L.engines.map((e,i)=>[i,e.title])].forEach(([k,t])=>{const b=tag("button","",t);b.type="button";b.setAttribute("aria-pressed",k===kind);if(typeof k==="number")paint(b,k);
+    b.onclick=()=>{kind=k;fill();list.scrollTop=0};box.append(b)});box.scrollLeft=at;
+  let bank=-1,set;for(const r of shown()){const b=Math.floor(r[0]/100);if(b!==bank){bank=b;list.append(tag("h2","",T.banks[b]));set=tag("div","set","");list.append(set)}
+    const e=tag("button","","");e.type="button";e.dataset.slot=r[0];const ty=tag("span","ty",typeOf(r));paint(ty,colorOf(r));e.append(tag("span","no",String(r[0]%100).padStart(2,"0")),tag("span","nm",nameOf(r)),ty);e.onclick=()=>choose(r[0]);set.append(e)}
+  if(bank<0)list.append(tag("p","",T.none));mark()}
+const current=()=>want>=0&&performance.now()-wantAt<1500?want:s?s.slot:-1;
+function mark(){if(s&&s.slot===want)want=-1;if(!menu.open)return;const c=current();
+  if(s&&s.user===1&&!sounds.some(r=>r[0]===s.slot)&&!mark.wait){mark.wait=true;getSounds().then(()=>{fill();setTimeout(()=>mark.wait=false,1000)})}      // just saved on the MOSTRO
+  for(const b of $("list").querySelectorAll("button"))if((b.getAttribute("aria-current")==="true")!==(+b.dataset.slot===c)){if(+b.dataset.slot===c)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")}}
+async function choose(slot){want=slot;wantAt=performance.now();mark();if(busy)return;busy=true;       // fast clicks: only the newest one is sent next
+  let sent=-1;try{while(want>=0&&want!==sent){sent=want;const r=await fetch("preset",{method:"POST",headers:{"X-Mostro":"1"},body:String(sent)});if(!r.ok)throw 0}$("fail").textContent=""}catch{want=-1;mark();$("fail").textContent=TXT[lang].fail}busy=false}
+async function openMenu(){if(!D||!s||menu.open)return;menu.showModal();fill();await getSounds();fill();const c=$("list").querySelector("[aria-current]");if(c){c.scrollIntoView({block:"center"});c.focus({preventScroll:true})}}
+$("open").onclick=openMenu;$("shut").onclick=()=>menu.close();$("find").oninput=()=>{fill();$("list").scrollTop=0};
+$("find").onkeydown=e=>{if(e.key==="Enter"){const r=shown()[0];if(r)choose(r[0])}};
+addEventListener("keydown",async e=>{const by={ArrowLeft:-1,ArrowRight:1}[e.key];if(!by||!s||!D||e.target===$("find")||e.ctrlKey||e.altKey||e.metaKey)return;e.preventDefault();
+  if(!sounds.length)await getSounds();const l=menu.open?shown():sounds;if(!l.length)return;const c=current();let i=l.findIndex(r=>r[0]===c);if(i<0)i=by>0?l.findIndex(r=>r[0]>c)-1:l.findIndex(r=>r[0]>c);
+  const r=l[(i+by+l.length)%l.length];choose(r[0]);const b=menu.open&&$("list").querySelector(`[data-slot="${r[0]}"]`);if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}});
+let last=0,queued=false;function later(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}}
+function follow(){const es=new EventSource("events");
+  es.onmessage=m=>{const v=JSON.parse(m.data);document.body.classList.toggle("off",!v);if(v){s=v;later()}};
+  es.addEventListener("page",m=>{if(follow.page&&follow.page!==m.data)location.reload();follow.page=m.data});      // the MOSTRO was updated
+  es.onerror=()=>{document.body.classList.add("off");if(es.readyState===2)setTimeout(follow,2000)}}
+$("lang").onclick=()=>{lang=lang==="es"?"en":"es";try{localStorage.lang=lang}catch{}later()};
+if(!document.documentElement.requestFullscreen)$("full").hidden=true;
+$("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$("open").textContent="Presets";wood();brand();$("lost").textContent=TXT[lang].lost;$("lang").textContent=lang==="es"?"English":"Español";$("full").textContent=TXT[lang].full;
+fetch("labels.json").then(r=>r.json()).then(d=>{D=d;later()});follow();
+</script></body></html>

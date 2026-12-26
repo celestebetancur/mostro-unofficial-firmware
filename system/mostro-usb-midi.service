@@ -1,0 +1,12 @@
+[Unit]
+Description=MOSTRO USB MIDI port
+After=bb-usb-gadgets.service
+Requires=bb-usb-gadgets.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/mostro-usb-midi
+
+[Install]
+WantedBy=multi-user.target
